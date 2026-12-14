@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Veðrið">
+<title>Veðrið heima</title>
+<style>
+html,body{margin:0;padding:0;height:100%}
+body{background:#0e1a26;color:#f2f5f8;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:18px;line-height:1.35;-webkit-text-size-adjust:100%;overflow:hidden}
+body.dag{background:#13283b}
+.wrap{padding:18px 22px;min-height:100%;-webkit-transform-origin:0 0;transform-origin:0 0;box-sizing:border-box;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.col{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;box-sizing:border-box}
+.top{-webkit-align-items:flex-end;align-items:flex-end;border-bottom:1px solid #2b4257;padding-bottom:10px;margin-bottom:12px}
+.klukka{font-size:86px;font-weight:200;line-height:1;letter-spacing:-2px}
+.dags{font-size:24px;margin-left:18px;padding-bottom:8px;color:#c6d3de}
+.dags b{color:#fff;font-weight:600}
+.jol{margin-left:auto;text-align:right;font-size:18px;color:#ffd37a;padding-bottom:8px;max-width:45%}
+.card{background:#182c3e;border-radius:14px;padding:14px 16px;margin:0 6px 12px;box-sizing:border-box}
+body.dag .card{background:#1d3850}
+h2{margin:0 0 6px;font-size:15px;font-weight:600;color:#8fb3d1}
+.big{font-size:84px;font-weight:200;line-height:1}
+.lysing{font-size:26px;font-weight:500;margin-top:4px}
+.sm{font-size:16px;color:#b8c7d4}
+.slots .s{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;text-align:center;padding:4px 2px}
+.s .t{font-size:15px;color:#8fb3d1}
+.s .h{font-size:38px;font-weight:300}
+.s .d{font-size:15px;color:#c6d3de}
+ul{margin:4px 0 0;padding:0;list-style:none}
+li{padding:5px 0 5px 30px;position:relative;font-size:20px}
+li:before{content:"";position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:4px;border:2px solid #ffd37a}
+.halka{font-size:34px;font-weight:700;margin:2px 0 4px}
+.lit{color:#7fd88f}.nok{color:#ffc04d}.mik{color:#ff6b5e}
+.bar{height:16px;background:#0b1520;border-radius:8px;position:relative;margin:10px 0 6px;overflow:hidden}
+.bar div{position:absolute;top:0;bottom:0}
+.bar .tw{background:#4d6a86}.bar .sun{background:#ffd37a}
+.bar .nu{background:#fff;width:3px;margin-left:-1px}
+.dagar .s{border-left:1px solid #2b4257;text-align:center;-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;padding:2px 4px}
+.dagar .s:first-child{border-left:0}
+.hug{font-size:20px}
+.hug p{margin:4px 0 8px}
+.foot{font-size:13px;color:#6f8aa1;margin-top:auto;padding:0 6px}
+.villa{color:#ffc04d}
+.skil{background:#ffd37a;color:#1a1a1a;border-radius:14px;padding:10px 16px;margin:0 6px 12px;font-size:24px;font-weight:600;display:none}
+.taka{background:#ffd37a;color:#1a1a1a;border-radius:10px;padding:8px 12px;font-size:20px;font-weight:600;margin:6px 0}
+.lina{font-size:20px;margin:3px 0}
+.lina b{color:#8fb3d1;font-weight:600;font-size:15px;display:inline-block;min-width:92px}
+.vid{font-size:17px;color:#c6d3de;margin:3px 0}
+.vid b{color:#fff}
+li.ck{cursor:pointer;min-height:34px;-webkit-tap-highlight-color:transparent}
+li.ck.on{color:#8fb3d1;text-decoration:line-through}
+li.ck.on:before{background:#ffd37a}
+.vel{background:#2c5a3a;border-radius:10px;padding:8px 12px;font-size:20px;font-weight:600;margin:6px 0;color:#fff}
+.vika{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:8px;border-top:1px solid #2b4257;padding-top:8px}
+.vika div{-webkit-box-flex:1;-webkit-flex:1;flex:1;text-align:center;font-size:14px;color:#8fb3d1}
+.vika span{display:block;font-size:22px;line-height:1.1;color:#2f4659}
+.vika span.g{color:#ffd37a}.vika span.b{color:#7cc4ff}
+.vika div.idag{color:#fff;font-weight:700}
+.mark{font-size:16px;color:#c6d3de;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="row top">
+    <div class="klukka" id="klukka">--:--</div>
+    <div class="dags" id="dags"></div>
+    <div class="jol" id="jol"></div>
+  </div>
+
+  <div class="skil" id="skil"></div>
+  <div class="row">
+    <div class="col card" style="-webkit-flex-grow:1.1;flex-grow:1.1">
+      <h2 id="nuT">Grafarholt núna</h2>
+      <div class="row" style="-webkit-align-items:flex-end;align-items:flex-end">
+        <div class="big" id="nuHiti">–</div>
+        <div style="margin-left:14px;padding-bottom:8px">
+          <div class="lysing" id="nuLys">Sæki veðrið…</div>
+          <div class="sm" id="nuAuk"></div>
+        </div>
+      </div>
+      <div class="sm" id="rvk" style="margin-top:10px"></div>
+    </div>
+    <div class="col card">
+      <h2>Birta í Reykjavík</h2>
+      <div style="font-size:22px" id="birta"></div>
+      <div class="bar" id="bar"></div>
+      <div class="sm" id="birta2"></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col card" style="-webkit-flex-grow:1.4;flex-grow:1.4">
+      <h2 id="skolT">Við Sæmundarskóla</h2>
+      <div class="row slots" id="slots"></div>
+      <h2 style="margin-top:10px">Útifötin</h2>
+      <ul id="fot"></ul>
+    </div>
+    <div class="col card">
+      <h2>Hálka</h2>
+      <div class="halka" id="halka">–</div>
+      <div class="sm" id="halkaR"></div>
+      <h2 style="margin-top:14px">Hugmynd dagsins</h2>
+      <div class="hug" id="hug"></div>
+    </div>
+  </div>
+
+  <div class="row" id="dagRow" style="display:none">
+    <div class="col card" style="-webkit-flex-grow:1.4;flex-grow:1.4">
+      <h2 id="dagT">Dagurinn</h2>
+      <div id="dagur"></div>
+    </div>
+    <div class="col card">
+      <h2 id="listiT">Framundan</h2>
+      <div id="listi"></div>
+    </div>
+  </div>
+  <div class="card"><div class="row dagar" id="dagar"></div></div>
+  <div class="foot" id="foot">Veðurgögn: Open-Meteo (líkön Veðurstofu/DMI og ECMWF).</div>
+</div>
+
+<script>
+(function(){
+var GRAF={lat:64.1186,lon:-21.748}, RVK={lat:64.1466,lon:-21.9426};
+var D=null,R=null,lastOk=null;
+var VIKA=["sunnudagur","mánudagur","þriðjudagur","miðvikudagur","fimmtudagur","föstudagur","laugardagur"];
+var VS=["sun","mán","þri","mið","fim","fös","lau"];
+var MAN=["janúar","febrúar","mars","apríl","maí","júní","júlí","ágúst","september","október","nóvember","desember"];
+var JS=["Stekkjastaur","Giljagaur","Stúfur","Þvörusleikir","Pottaskefill","Askasleikir","Hurðaskellir","Skyrgámur","Bjúgnakrækir","Gluggagægir","Gáttaþefur","Ketkrókur","Kertasníkir"];
+
+function $(id){return document.getElementById(id)}
+function p2(n){return (n<10?"0":"")+n}
+function dkey(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function hm(d){return p2(d.getHours())+":"+p2(d.getMinutes())}
+function r(x){return Math.round(x)}
+function deg(x){var v=r(x);if(v===0)v=0;return v+"°"}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+function lysing(c){
+ if(c===0)return"Heiðskírt";if(c===1)return"Léttskýjað";if(c===2)return"Hálfskýjað";if(c===3)return"Skýjað";
+ if(c===45||c===48)return"Þoka";if(c>=51&&c<=55)return"Súld";if(c===56||c===57)return"Frostsúld";
+ if(c>=61&&c<=65)return c===65?"Mikil rigning":"Rigning";if(c===66||c===67)return"Frostrigning";
+ if(c>=71&&c<=75)return"Snjókoma";if(c===77)return"Snjókorn";if(c>=80&&c<=82)return"Skúrir";
+ if(c===85||c===86)return"Él";if(c>=95)return"Þrumuveður";return"";
+}
+function att(dir){var a=["N","NA","A","SA","S","SV","V","NV"];return a[Math.round(dir/45)%8]}
+
+function get(url,cb){
+ var x=new XMLHttpRequest();x.open("GET",url,true);x.timeout=20000;
+ x.onreadystatechange=function(){if(x.readyState===4){if(x.status===200){try{cb(null,JSON.parse(x.responseText))}catch(e){cb(e)}}else cb(new Error("HTTP "+x.status))}};
+ x.ontimeout=function(){cb(new Error("timeout"))};x.send();
+}
+function url(p){
+ return "https://api.open-meteo.com/v1/forecast?latitude="+p.lat+"&longitude="+p.lon+
+ "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation"+
+ "&hourly=temperature_2m,apparent_temperature,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,cloud_cover,snow_depth"+
+ "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max,sunrise,sunset"+
+ "&past_days=1&forecast_days=5&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik";
+}
+
+function load(){
+ get(url(GRAF),function(e,g){
+  if(e){fail(e);return}
+  get(url(RVK),function(e2,rv){
+   if(e2){fail(e2);return}
+   D=g;R=rv;lastOk=new Date();
+   try{localStorage.setItem("vedur",JSON.stringify({g:g,r:rv,t:lastOk.getTime()}))}catch(x){}
+   render();
+  });
+ });
+}
+function fail(e){
+ if(!D){try{var s=JSON.parse(localStorage.getItem("vedur"));if(s){D=s.g;R=s.r;lastOk=new Date(s.t)}}catch(x){}}
+ if(D)render();
+ $("foot").innerHTML='<span class="villa">Náði ekki sambandi við veðurþjónustu – reyni aftur eftir 5 mín.</span>'+(lastOk?" Síðast uppfært "+hm(lastOk)+".":"");
+ setTimeout(load,300000);
+}
+
+/* ---------- Stjórnborð (Google Sheet) ---------- */
+var SHEET=null,S={};
+try{var hsh=(location.hash||"").replace("#","");if(hsh.length>30){localStorage.setItem("sheetId",hsh)}SHEET=hsh.length>30?hsh:localStorage.getItem("sheetId")}catch(x){SHEET=(location.hash||"").replace("#","")||null}
+var TABS=["Vikuplan","Matseðill","Dagatal","Skilaboð","Morgunrútína","Kvöldrútína","Stjörnur"],cbn=0;
+function cellVal(c){if(!c||c.v===null||c.v===undefined)return "";var v=c.v;
+ if(typeof v==="string"){var m=/^Date\((\d+),(\d+),(\d+)/.exec(v);if(m)return m[1]+"-"+p2(+m[2]+1)+"-"+p2(+m[3]);return v}
+ if(typeof v==="number"&&c.f)return c.f;return String(v)}
+function loadTab(name){
+ var fn="_gv"+(cbn++),sc=document.createElement("script");
+ window[fn]=function(res){
+  var out=[];
+  try{var rows=res.table.rows;for(var i=0;i<rows.length;i++){var a=[],cs=rows[i].c||[],skip=false;for(var j=0;j<cs.length;j++){var t=cellVal(cs[j]);a.push(t);if(/dæmi/i.test(t))skip=true}if(!skip&&a.join("")!=="")out.push(a)}}catch(e){}
+  S[name]=out;try{localStorage.setItem("tab_"+name,JSON.stringify(out))}catch(x){}
+  try{delete window[fn]}catch(x){window[fn]=null}
+  if(sc.parentNode)sc.parentNode.removeChild(sc);
+  if(D)render();
+ };
+ sc.src="https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:json;responseHandler:"+fn+"&headers=1&sheet="+encodeURIComponent(name)+"&_="+new Date().getTime();
+ sc.onerror=function(){if(sc.parentNode)sc.parentNode.removeChild(sc)};
+ document.getElementsByTagName("head")[0].appendChild(sc);
+}
+function loadSheet(){if(!SHEET)return;for(var i=0;i<TABS.length;i++){if(!S[TABS[i]]){try{var c=JSON.parse(localStorage.getItem("tab_"+TABS[i]));if(c)S[TABS[i]]=c}catch(x){}}loadTab(TABS[i])}}
+function rowsOf(n){return S[n]||[]}
+function isoDate(t){t=String(t||"");var m=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);if(m)return m[1]+"-"+p2(+m[2])+"-"+p2(+m[3]);m=/(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})/.exec(t);if(m)return m[3]+"-"+p2(+m[2])+"-"+p2(+m[1]);return ""}
+function dFromKey(k){var a=k.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function daysBetween(a,b){return Math.round((dFromKey(b)-dFromKey(a))/86400000)}
+/* Skólafrí 2026–2027 skv. skóladagatali Sæmundarskóla */
+var FRI=[["2026-12-21","2027-01-03"],["2027-02-04","2027-02-05"],["2027-02-22","2027-02-23"],["2027-03-22","2027-03-29"],["2027-05-06","2027-05-06"],["2027-05-17","2027-05-17"],["2027-06-11","2027-08-21"]];
+function skolafri(k){for(var i=0;i<FRI.length;i++)if(k>=FRI[i][0]&&k<=FRI[i][1])return true;var d=rowsOf("Dagatal");for(i=0;i<d.length;i++)if(isoDate(d[i][0])===k&&/^fr[ií]/i.test(d[i][2]||""))return true;return false}
+
+/* ---------- Stjörnur (geymdar á iPadinum sjálfum) ---------- */
+function stLoad(){try{return JSON.parse(localStorage.getItem("stjornur"))||{}}catch(x){return {}}}
+function stSave(o){try{var ks=[],k;for(k in o)ks.push(k);ks.sort();while(ks.length>70)delete o[ks.shift()];localStorage.setItem("stjornur",JSON.stringify(o))}catch(x){}}
+function ckList(kind,day,items,velTxt){
+ var st=stLoad(),dd=st[day]||{},done=dd[kind]||[],h="<ul>",all=true;
+ for(var i=0;i<items.length;i++){var on=false;for(var j=0;j<done.length;j++)if(done[j]===i)on=true;if(!on)all=false;
+  h+='<li class="ck'+(on?" on":"")+'" data-ck="'+kind+'|'+day+'|'+i+'|'+items.length+'">'+esc(items[i][0])+"</li>"}
+ h+="</ul>";if(all&&items.length)h+='<div class="vel">'+velTxt+"</div>";return h;
+}
+document.addEventListener("click",function(e){
+ var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute("data-ck")))t=t.parentNode;
+ if(!t||t===document)return;
+ var a=t.getAttribute("data-ck").split("|"),kind=a[0],day=a[1],i=+a[2],n=+a[3];
+ var st=stLoad(),dd=st[day]||{},done=dd[kind]||[],nd=[],had=false;
+ for(var j=0;j<done.length;j++){if(done[j]===i)had=true;else nd.push(done[j])}
+ if(!had)nd.push(i);dd[kind]=nd;dd[kind+"S"]=nd.length>=n;st[day]=dd;stSave(st);
+ if(D)render();
+},false);
+function vikaHtml(today){
+ var st=stLoad(),t=dFromKey(today),wd=(t.getDay()+6)%7,mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-wd);
+ var L=["M","Þ","M","F","F","L","S"],h='<div class="vika">',cnt=0;
+ for(var i=0;i<7;i++){var dd=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=dkey(dd),o=st[k]||{};
+  if(o.mS)cnt++;if(o.kS)cnt++;
+  h+='<div'+(k===today?' class="idag"':'')+'>'+L[i]+'<span class="'+(o.mS?"g":"")+'">★</span><span class="'+(o.kS?"b":"")+'">★</span></div>'}
+ h+="</div>";
+ var g=rowsOf("Stjörnur"),goal=0,prize="";
+ for(i=0;i<g.length;i++){var nn=parseInt(g[i][0],10);if(nn>0){goal=nn;prize=g[i][1]||"";break}}
+ h+='<div class="mark">'+(goal?("<b style='color:#ffd37a'>"+cnt+" af "+goal+"</b> stjörnum"+(prize?" – "+esc(prize):"")+(cnt>=goal?" · Markmiðinu náð!":"")):("<b style='color:#ffd37a'>"+cnt+"</b> stjörnur í vikunni"))+" · <span style='color:#ffd37a'>★</span> morgunn <span style='color:#7cc4ff'>★</span> lestur</div>";
+ return h;
+}
+function renderDagur(today,tday,wd,kvold,fri){
+ var hasSheet=!!SHEET;
+ $("dagRow").style.display=hasSheet?"":"none";
+ if(!hasSheet)return;
+ var VD=["Sunnudagur","Mánudagur","Þriðjudagur","Miðvikudagur","Fimmtudagur","Föstudagur","Laugardagur"];
+ var h="",taka=[];
+ $("dagT").innerHTML=(kvold?"Á morgun":"Í dag")+" – "+VIKA[wd];
+ var m=rowsOf("Matseðill");
+ if(!fri){for(var i=0;i<m.length;i++)if(isoDate(m[i][0])===tday){h+='<div class="lina"><b>Í hádeginu</b> '+esc(m[i][1])+"</div>";break}}
+ var v=rowsOf("Vikuplan");
+ if(!fri){for(i=0;i<v.length;i++)if((v[i][0]||"").toLowerCase()===VD[wd].toLowerCase()){
+  h+='<div class="lina"><b>'+esc(v[i][2]||"")+'</b> '+esc(v[i][1]||"")+"</div>";if(v[i][3])taka.push(v[i][3])}}
+ var d=rowsOf("Dagatal");
+ for(i=0;i<d.length;i++)if(isoDate(d[i][0])===tday)h+='<div class="lina"><b>'+esc(d[i][2]||"Dagatal")+'</b> '+esc(d[i][1])+"</div>";
+ if(fri&&!h)h='<div class="lina">Frídagur – engin skóladagskrá.</div>';
+ if(taka.length)h+='<div class="taka">Taka með: '+esc(taka.join(" · "))+"</div>";
+ if(!h)h='<div class="lina sm">Ekkert sérstakt skráð.</div>';
+ $("dagur").innerHTML=h;
+ /* Morgunrútína fyrir kl. 9 á skóladögum, kvöldrútína eftir kl. 16 fyrir skóladag, annars framundan */
+ var hr=new Date().getHours(),lh="";
+ var mr=rowsOf("Morgunrútína"),kr=rowsOf("Kvöldrútína");
+ if(!kr.length)kr=[["Lesa 15 mín."]];
+ var morgun=!kvold&&!fri&&hr<9&&mr.length, kvoldR=kvold&&kr.length;
+ if(morgun){$("listiT").innerHTML="Morgunrútína";lh=ckList("m",today,mr,"Vel gert! Morgunstjarnan er komin ★")}
+ else if(kvoldR){$("listiT").innerHTML="Í kvöld";lh=ckList("k",today,kr,"Frábært! Lestrarstjarnan er komin ★")}
+ else{
+  $("listiT").innerHTML="Framundan";var up=[];
+  for(i=0;i<d.length;i++){var k=isoDate(d[i][0]);if(!k)continue;var n=daysBetween(today,k);if(n>0&&(n<=21||/niður/i.test(d[i][2]||"")))up.push([n,d[i][1]])}
+  up.sort(function(a,b){return a[0]-b[0]});
+  for(i=0;i<Math.min(3,up.length);i++)lh+='<div class="vid"><b>'+(up[i][0]===1?"Á morgun":"Eftir "+up[i][0]+" daga")+"</b> – "+esc(up[i][1])+"</div>";
+  if(!lh)lh='<div class="vid">Ekkert á dagatalinu næstu 3 vikur.</div>';
+ }
+ lh+=vikaHtml(today);
+ $("listi").innerHTML=lh;
+ /* Skilaboð */
+ var sk=rowsOf("Skilaboð"),st=[];
+ for(i=0;i<sk.length;i++){var g=isoDate(sk[i][1]);if(sk[i][0]&&(!g||g>=today))st.push(sk[i][0])}
+ $("skil").style.display=st.length?"block":"none";$("skil").innerHTML=esc(st.join("  •  "));
+}
+
+function hIdx(data,key){var t=data.hourly.time;for(var i=0;i<t.length;i++)if(t[i]===key)return i;return -1}
+function hv(data,name,i){return data.hourly[name][i]}
+function dIdx(data,day){var t=data.daily.time;for(var i=0;i<t.length;i++)if(t[i]===day)return i;return -1}
+
+/* Sólargangur: borgaraleg birting/rökkur (sól 6° undir sjóndeildarhring) */
+function sunTimes(date,lat,lon,alt){
+ var rad=Math.PI/180,J=date.getTime()/86400000+2440587.5,n=Math.round(J-2451545.0009+lon/360);
+ var Js=2451545.0009-lon/360+n,M=(357.5291+0.98560028*(Js-2451545))%360;
+ var C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad);
+ var L=(M+102.9372+C+180)%360,Jt=Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*L*rad);
+ var dec=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
+ var cw=(Math.sin(alt*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));
+ if(cw<-1||cw>1)return null;var w=Math.acos(cw)/rad/360;
+ function d(j){return new Date((j-2440587.5)*86400000)}
+ return {rise:d(Jt-w),set:d(Jt+w)};
+}
+
+function render(){
+ var now=new Date(),today=dkey(now),h=now.getHours();
+ var kvold=h>=16; /* eftir kl. 16 sýnir skólaspáin morgundaginn */
+ var target=new Date(now.getTime());if(kvold)target.setDate(target.getDate()+1);
+ var tday=dkey(target),wd=target.getDay(),helgi=(wd===0||wd===6);
+ var mon=target.getMonth(),dd=target.getDate();
+ var jolafri=skolafri(tday);
+ var c=D.current;
+
+ /* Núna */
+ $("nuHiti").innerHTML=deg(c.temperature_2m);
+ $("nuLys").innerHTML=lysing(c.weather_code);
+ $("nuAuk").innerHTML="Finnst eins og "+deg(c.apparent_temperature)+" · "+att(c.wind_direction_10m)+" "+r(c.wind_speed_10m)+" m/s, hviður "+r(c.wind_gusts_10m)+" m/s";
+
+ /* Reykjavík dagsins */
+ var ri=dIdx(R,today),di=R.daily;
+ if(ri>-1){
+  var t="<b style='color:#fff'>Reykjavík í dag:</b> "+lysing(di.weather_code[ri])+", "+deg(di.temperature_2m_min[ri])+" til "+deg(di.temperature_2m_max[ri])+
+   ", hviður allt að "+r(di.wind_gusts_10m_max[ri])+" m/s";
+  if(di.precipitation_sum[ri]>=0.2)t+=", úrkoma "+(Math.round(di.precipitation_sum[ri]*10)/10)+" mm";
+  $("rvk").innerHTML=t+".";
+ }
+
+ /* Birta */
+ var sd=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
+ var su=sunTimes(sd,RVK.lat,RVK.lon,-0.833),tw=sunTimes(sd,RVK.lat,RVK.lon,-6);
+ var ys=new Date(sd.getTime()-86400000),suY=sunTimes(ys,RVK.lat,RVK.lon,-0.833);
+ if(su&&tw){
+  var len=(su.set-su.rise)/60000,lenY=suY?(suY.set-suY.rise)/60000:len,diff=r(len-lenY);
+  $("birta").innerHTML="☀ "+hm(su.rise)+" – "+hm(su.set)+"<span class='sm'> &nbsp;("+Math.floor(len/60)+" klst. "+r(len%60)+" mín.)</span>";
+  var dm=function(d){return (d.getHours()*60+d.getMinutes())/14.4};
+  $("bar").innerHTML='<div class="tw" style="left:'+dm(tw.rise)+'%;width:'+(dm(tw.set)-dm(tw.rise))+'%"></div>'+
+   '<div class="sun" style="left:'+dm(su.rise)+'%;width:'+(dm(su.set)-dm(su.rise))+'%"></div>'+
+   '<div class="nu" style="left:'+dm(now)+'%"></div>';
+  var b2="Birtir "+hm(tw.rise)+" · dimmt "+hm(tw.set)+" · ";
+  b2+=diff<0?"dagurinn styttist um "+(-diff)+" mín.":diff>0?"dagurinn lengist um "+diff+" mín. ☺":"sólstöður – dagurinn stendur í stað";
+  $("birta2").innerHTML=b2;
+  document.body.className=(now>su.rise&&now<su.set)?"dag":"";
+ }
+
+ /* Skólaleiðin */
+ var slots=(helgi||jolafri)?[["10:00","Morgun"],["13:00","Hádegi"],["15:00","Síðdegis"]]:[["08:00","Á leið í skóla"],["12:00","Frímínútur"],["14:00","Heimferð"]];
+ $("skolT").innerHTML=(helgi||jolafri?"Útivera í Grafarholti":"Við Sæmundarskóla")+" – "+(kvold?"á morgun, "+VIKA[wd]:"í dag");
+ var html="",minF=99,maxP=0,snjor=false,maxG=0,maxT=-99,rign=false;
+ for(var k=0;k<slots.length;k++){
+  var i=hIdx(D,tday+"T"+slots[k][0]);if(i<0)continue;
+  var tt=hv(D,"temperature_2m",i),af=hv(D,"apparent_temperature",i),pp=0,sn=0,gg=0;
+  for(var j=i-1;j<=i+1;j++){pp=Math.max(pp,hv(D,"precipitation",j)||0);sn=Math.max(sn,hv(D,"snowfall",j)||0);gg=Math.max(gg,hv(D,"wind_gusts_10m",j)||0)}
+  minF=Math.min(minF,af);maxP=Math.max(maxP,pp);maxG=Math.max(maxG,gg);maxT=Math.max(maxT,tt);if(sn>0.05)snjor=true;if(pp>0.1&&tt>0.5)rign=true;
+  html+='<div class="s"><div class="t">'+slots[k][1]+" · "+slots[k][0].slice(0,2)+'</div><div class="h">'+deg(tt)+'</div><div class="d">'+lysing(hv(D,"weather_code",i))+"<br>finnst "+deg(af)+" · "+r(hv(D,"wind_speed_10m",i))+" m/s</div></div>";
+ }
+ $("slots").innerHTML=html;
+
+ /* Fatnaður (7 ára) */
+ var f=[];
+ if(minF<=-6)f.push("Ullarnærföt + flíspeysa","Kuldagalli","Lambhúshetta eða hlý húfa + buff","Þykkar lúffur","Kuldaskór og ullarsokkar");
+ else if(minF<=2){f.push("Ullarnærföt eða hlýtt millilag",rign?"Vatnsheldur galli (úlpa + pollabuxur)":"Kuldagalli eða úlpa + snjóbuxur","Hlý húfa og buff","Vettlingar");f.push(rign&&maxT>2?"Stígvél með ullarsokkum":"Kuldaskór")}
+ else if(minF<=8){f.push("Flíspeysa",rign?"Pollagalli yfir":"Úlpa","Húfa og vettlingar",rign?"Stígvél":"Góðir skór")}
+ else f.push("Létt úlpa eða jakki",rign?"Pollagalli":"Hettupeysa");
+ if(maxP>=0.2||snjor)f.push("Aukavettlingar og sokkar í töskuna");
+ if(snjor&&minF>-6)f.push("Snjóbuxur – það snjóar");
+ if(maxG>=13)f.push("Hvasst í hviðum ("+r(maxG)+" m/s) – hetta fest vel");
+ var sr=su?su.rise.getHours()+su.rise.getMinutes()/60:12;
+ if(sr>7.5||mon<=2||mon>=9)f.push("Endurskinsmerki á úlpu og tösku");
+ var fh="";for(k=0;k<f.length;k++)fh+="<li>"+esc(f[k])+"</li>";$("fot").innerHTML=fh;
+
+ /* Hálka: síðustu 24 klst + næstu 12 klst í Grafarholti */
+ var ni=hIdx(D,today+"T"+p2(h)+":00"),pr24=0,mx24=-99,mnNext=99,frost=false,cl=0,cln=0;
+ for(i=Math.max(0,ni-24);i<ni;i++){pr24+=hv(D,"precipitation",i)||0;mx24=Math.max(mx24,hv(D,"temperature_2m",i))}
+ for(i=ni;i<ni+12&&i<D.hourly.time.length;i++){var tc=hv(D,"temperature_2m",i),wc=hv(D,"weather_code",i);mnNext=Math.min(mnNext,tc);if(wc===56||wc===57||wc===66||wc===67)frost=true;if(tc<=0){cl+=hv(D,"cloud_cover",i);cln++}}
+ var cur=c.temperature_2m,hk,hc,hr=[];
+ mnNext=Math.min(mnNext,cur);
+ if(frost){hk="MIKIL";hc="mik";hr.push("Spáð frostrigningu eða frostsúld")}
+ else if(mnNext<=0.5&&(pr24>=0.5||mx24>=1.5)){hk=mx24>=1.5&&pr24>=0.5?"MIKIL":"NOKKUR";hc=hk==="MIKIL"?"mik":"nok";hr.push("Bleyta síðasta sólarhring ("+(Math.round(pr24*10)/10)+" mm) og hiti fer niður í "+deg(mnNext))}
+ else if(mnNext<=0.5&&cln&&cl/cln<35){hk="NOKKUR";hc="nok";hr.push("Frost og heiðskírt – hrím getur myndast á stígum")}
+ else if(mnNext<=1.5){hk="NOKKUR";hc="nok";hr.push("Hiti nálægt frostmarki ("+deg(mnNext)+") – hálkublettir mögulegir")}
+ else if(mnNext<=0.5){hk="NOKKUR";hc="nok";hr.push("Frost en þurrt – gömul hálka getur leynst")}
+ else {hk="LÍTIL";hc="lit";hr.push("Hiti yfir frostmarki næstu 12 klst.")}
+ if(hc!=="lit")hr.push(hc==="mik"?"Mannbroddar, fara fyrr af stað og aka varlega.":"Skór með góðu gripi; varúð í brekkum og húsagötum.");
+ $("halka").className="halka "+hc;$("halka").innerHTML=hk;$("halkaR").innerHTML=hr.join(". ");
+
+ /* Hugmyndir */
+ var hg=[],ti=dIdx(D,tday);
+ /* norðurljós: dimmt + lítið skýjað í kvöld */
+ var nl=hIdx(D,today+"T22:00");
+ if(nl>-1&&hv(D,"cloud_cover",nl)<35)hg.push("Lítið skýjað í kvöld kl. 22 – kíkið út eftir norðurljósum (norðurljósaspá á vedur.is).");
+ var sdep=hIdx(D,tday+"T12:00");
+ if(sdep>-1&&(hv(D,"snow_depth",sdep)||0)>=0.03&&maxT<1&&maxG<12)hg.push("Snjór á jörðu – sleðabrekkan í Grafarholti bíður"+(helgi||jolafri?"!":" eftir skóla!"));
+ if(maxP>=1)hg.push("Blautur dagur: hengja galla og vettlinga til þerris strax eftir skóla.");
+ if(maxG>=15)hg.push("Hvasst – ganga frá trampólíni og lausum munum.");
+ if(mnNext<=-1)hg.push("Frost í nótt: gott að hafa sköfu og hrímvörn á bílrúðum.");
+ if(ti>-1&&(helgi||jolafri)&&D.daily.precipitation_sum[ti]<1&&D.daily.wind_gusts_10m_max[ti]<12)hg.push("Gott útiveruveður – fjölskylduganga við Reynisvatn eða í Heiðmörk um hádegisbil, í birtunni.");
+ var sol=new Date(now.getFullYear(),11,21),dt=Math.round((sol-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+ if(mon===11&&dt>0&&dt<=10)hg.push(dt+" "+(dt===1?"dagur":"dagar")+" í vetrarsólstöður – þá fer daginn að lengja.");
+ if(!hg.length)hg.push("Rólegt veður – kjörið að fara út í smá stund í birtunni milli "+(su?hm(su.rise):"11")+" og "+(su?hm(su.set):"15")+".");
+ var hh="";for(k=0;k<Math.min(2,hg.length);k++)hh+="<p>"+esc(hg[k])+"</p>";$("hug").innerHTML=hh;
+
+ /* Næstu dagar */
+ var dh="";for(k=0;k<D.daily.time.length;k++){
+  var dts=D.daily.time[k];if(dts<=today)continue;
+  var pd=dts.split("-"),dobj=new Date(+pd[0],+pd[1]-1,+pd[2]);
+  dh+='<div class="s"><div class="t">'+VS[dobj.getDay()]+" "+dobj.getDate()+'.</div><div style="font-size:24px">'+deg(D.daily.temperature_2m_max[k])+' <span class="sm">/ '+deg(D.daily.temperature_2m_min[k])+'</span></div><div class="d">'+lysing(D.daily.weather_code[k])+'</div></div>';
+ }
+ $("dagar").innerHTML=dh;
+
+ renderDagur(today,tday,wd,kvold,helgi||jolafri);
+ setTimeout(fit,50);
+ $("foot").innerHTML="Veðurgögn: Open-Meteo (líkön Veðurstofu/DMI og ECMWF) · Uppfært kl. "+(lastOk?hm(lastOk):"–")+" · Grafarholt liggur hærra og er oft ~1° kaldara en miðbærinn.";
+}
+
+function fit(){
+ var w=$("wrap");w.style.webkitTransform=w.style.transform="";w.style.width="";
+ var sc=Math.min(1,window.innerHeight/w.scrollHeight);
+ if(sc<1){w.style.width=(100/sc)+"%";w.style.webkitTransform=w.style.transform="scale("+sc+")";}
+}
+window.addEventListener("resize",fit);window.addEventListener("orientationchange",function(){setTimeout(fit,300)});
+function tick(){
+ var n=new Date();$("klukka").innerHTML=hm(n);
+ $("dags").innerHTML="<b>"+VIKA[n.getDay()].charAt(0).toUpperCase()+VIKA[n.getDay()].slice(1)+"</b><br>"+n.getDate()+". "+MAN[n.getMonth()];
+ var j="";
+ if(n.getMonth()===11){
+  var d=n.getDate();
+  if(d>=12&&d<=24)j="Í nótt kom <b>"+JS[d-12]+"</b>";
+  if(d>=11&&d<=23)j+=(j?"<br>":"")+"Í kvöld kemur <b>"+JS[d-11]+"</b>";
+  if(d<24)j+=(j?"<br>":"")+(24-d)+" dagar til jóla";
+ }
+ $("jol").innerHTML=j;
+ if(D&&n.getMinutes()%5===0&&n.getSeconds()<15)render();
+}
+
+tick();setInterval(tick,15000);
+load();loadSheet();setInterval(function(){load();loadSheet()},15*60000);
+/* Endurhlaða alla síðuna kl. 4 á nóttunni til að halda henni ferskri */
+setInterval(function(){var n=new Date();if(n.getHours()===4&&n.getMinutes()<1)location.reload()},60000);
+})();
+</script>
+</body>
+</html>
